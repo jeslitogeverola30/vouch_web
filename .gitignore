@@ -39,3 +39,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Environment files (keep secrets out of git)
+.env
+.env.*
+!.env.example
