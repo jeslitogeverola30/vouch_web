@@ -4,9 +4,11 @@ import { useState } from 'react';
 import { Eye, EyeOff, Mail, Lock, ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { useRouter } from 'next/navigation';
 import vouchLogo from '@/assets/logos/vouch_logo.png';
 
 export default function LoginPage() {
+  const router = useRouter();
   const [formData, setFormData] = useState({
     email: '',
     password: '',
@@ -16,6 +18,10 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
+
+  // Sample Credentials
+  const SAMPLE_ADMIN = { email: 'admin@vouch.com', password: 'admin123' };
+  const SAMPLE_STUDENT = { email: 'student@vouch.com', password: 'student123' };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value, type, checked } = e.target;
@@ -53,8 +59,16 @@ export default function LoginPage() {
 
     setIsLoading(true);
     try {
+      // Mock network delay
       await new Promise((resolve) => setTimeout(resolve, 1500));
-      console.log('Login data:', formData);
+      
+      if (formData.email === SAMPLE_ADMIN.email && formData.password === SAMPLE_ADMIN.password) {
+        router.push('/admin');
+      } else if (formData.email === SAMPLE_STUDENT.email && formData.password === SAMPLE_STUDENT.password) {
+        router.push('/student/home');
+      } else {
+        setErrors({ auth: 'Invalid email or password' });
+      }
     } finally {
       setIsLoading(false);
     }
@@ -93,17 +107,20 @@ export default function LoginPage() {
             </p>
           </div>
 
-          <div className="flex items-center space-x-6 pt-4">
-            <div className="flex -space-x-3">
-              {[1, 2, 3, 4].map((i) => (
-                <div key={i} className="w-10 h-10 rounded-full border-2 border-white bg-slate-200 flex items-center justify-center text-xs font-bold text-slate-400">
-                  {i}
-                </div>
-              ))}
+          <div className="bg-slate-50 p-6 rounded-3xl border border-slate-100 space-y-3">
+            <p className="text-xs font-bold text-[#003DA5] uppercase tracking-wider">Demo Credentials</p>
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <p className="text-[10px] font-bold text-slate-400 uppercase">Admin</p>
+                <p className="text-xs font-medium text-slate-600">admin@vouch.com</p>
+                <p className="text-xs font-medium text-slate-600">admin123</p>
+              </div>
+              <div>
+                <p className="text-[10px] font-bold text-slate-400 uppercase">Student</p>
+                <p className="text-xs font-medium text-slate-600">student@vouch.com</p>
+                <p className="text-xs font-medium text-slate-600">student123</p>
+              </div>
             </div>
-            <p className="text-sm text-slate-500 font-medium">
-              Joined by <span className="text-slate-900 font-bold">2,000+</span> students this month
-            </p>
           </div>
         </div>
 
@@ -127,6 +144,12 @@ export default function LoginPage() {
             </div>
 
             <form onSubmit={handleLogin} className="space-y-6">
+              {errors.auth && (
+                <div className="bg-red-50 border border-red-100 text-red-600 text-xs font-bold p-4 rounded-2xl flex items-center">
+                  {errors.auth}
+                </div>
+              )}
+
               {/* Email */}
               <div className="space-y-2">
                 <label className="text-sm font-bold text-slate-700 ml-1">
@@ -240,10 +263,10 @@ export default function LoginPage() {
                     <span>Verifying...</span>
                   </>
                 ) : (
-                  <Link href="/admin" className="flex items-center space-x-2">
+                  <div className="flex items-center space-x-2">
                     <span>Sign In</span>
-    
-                  </Link>
+                    <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                  </div>
                 )}
               </button>
             </form>
